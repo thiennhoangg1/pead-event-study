@@ -167,3 +167,9 @@ def test_newey_west_inflates_se_for_autocorrelated_series():
     _, se0, _ = stats.newey_west_mean(x, 0)
     _, se4, _ = stats.newey_west_mean(x, 4)
     assert se4 > 1.5 * se0
+
+
+def test_dedupe_keeps_first_event_per_quarter():
+    ev = pd.DataFrame({"ticker": ["A", "A", "A", "B"], "d0": [100, 103, 170, 101]})
+    out = events.dedupe_events(ev)
+    assert list(zip(out["ticker"], out["d0"])) == [("A", 100), ("A", 170), ("B", 101)]
