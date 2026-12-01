@@ -46,7 +46,7 @@ def main():
     ap.add_argument("--seed", type=int, default=7)
     args = ap.parse_args()
 
-    _, rets, M, _ = load()
+    _, rets, M, _, _ = load()
     ev = pd.read_parquet(ROOT / "data" / "events_processed.parquet")
     R, Mv = np.ascontiguousarray(rets.values), np.ascontiguousarray(M.values)
     T = R.shape[0]

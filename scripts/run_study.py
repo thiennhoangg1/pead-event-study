@@ -36,9 +36,10 @@ def load():
     # absurd prints (e.g. CHRD +25,633% on 2020-11-20). Daily returns above +200%
     # are treated as missing. This touches a handful of the ~4.3M stock-days.
     bad = rets > MAX_DAILY_RET
-    print(f"masked {int(bad.sum().sum())} daily returns > {MAX_DAILY_RET:.0%}")
+    n_masked = int(bad.sum().sum())
+    print(f"masked {n_masked} daily returns > {MAX_DAILY_RET:.0%}")
     rets = rets.mask(bad)
-    return u, rets, M, er
+    return u, rets, M, er, n_masked
 
 
 def build_events(rets: pd.DataFrame, er: pd.DataFrame) -> pd.DataFrame:
@@ -119,7 +120,7 @@ def fmt(df: pd.DataFrame) -> str:
 
 
 def main():
-    u, rets, M, er = load()
+    u, rets, M, er, n_masked = load()
     ev = build_events(rets, er)
     print(f"returns {rets.shape}, events {len(ev)}")
 
@@ -169,6 +170,18 @@ def main():
         "n_assigned_dec_sur": int((ev["dec_sur"] > 0).sum()),
         "n_assigned_dec_ear": int((ev["dec_ear"] > 0).sum()),
         "events_per_year": ev.groupby(ev["date0"].dt.year).size().to_dict(),
+        "n_daily_returns_masked_gt_200pct": n_masked,
+    }
+    # Sub-period diagnostic: EPS-surprise extreme deciles in 2016+, unwinsorised CAR and
+    # pre-event beta (checks whether the 2016+ reversal is a beta artefact).
+    late = ev[(ev["date0"] >= pd.Timestamp("2016-01-01")) & ev["dec_sur"].isin([1, 10])]
+    summary["dec_sur_2016plus_extremes"] = {
+        f"decile_{int(d)}": {
+            "n_events": int(len(g)),
+            "car_1_20_unwinsorised_pct": float(100 * g["car_1_20"].mean()),
+            "mean_pre_event_beta": float(g["beta"].mean()),
+        }
+        for d, g in late.groupby("dec_sur")
     }
     (OUT / "summary.json").write_text(json.dumps(summary, indent=2, default=str))
     print(json.dumps(summary, indent=2, default=str))

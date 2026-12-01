@@ -37,5 +37,18 @@
     "2024": 3507,
     "2025": 3543,
     "2026": 3502
+  },
+  "n_daily_returns_masked_gt_200pct": 2,
+  "dec_sur_2016plus_extremes": {
+    "decile_1": {
+      "n_events": 3610,
+      "car_1_20_unwinsorised_pct": 0.6097703888465462,
+      "mean_pre_event_beta": 1.0469667452222446
+    },
+    "decile_10": {
+      "n_events": 3643,
+      "car_1_20_unwinsorised_pct": -0.19226149620778973,
+      "mean_pre_event_beta": 1.1684228046665317
+    }
   }
 }

@@ -41,7 +41,7 @@ def main():
     ap.add_argument("--loop-runs", type=int, default=3)
     args = ap.parse_args()
 
-    _, rets, M, er = load()
+    _, rets, M, er, _ = load()
     ev = build_events(rets, er)
     R, Mv = np.ascontiguousarray(rets.values), np.ascontiguousarray(M.values)
     s, d = ev["sidx"].values.astype(np.int64), ev["d0"].values.astype(np.int64)
